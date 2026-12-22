@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: hello-app
-          image: lucasdockerrp/lucas-repositore:d96e85b
+          image: lucasdockerrp/lucas-repositore:b236e3f5153220f0d2420d8628fd250cece1baef
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
