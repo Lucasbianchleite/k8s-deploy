@@ -2,10 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: hello-app
-  annotations:
-    ci.lastUpdate: "manual"
 spec:
   replicas: 1
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: hello-app
@@ -13,26 +12,40 @@ spec:
     metadata:
       labels:
         app: hello-app
-      annotations:
-        ci.lastUpdate: "manual"
     spec:
       containers:
         - name: hello-app
           image: lucasdockerrp/lucas-repositore:b236e3f5153220f0d2420d8628fd250cece1baef
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8080
-          command: ["uvicorn"]
-          args: ["main:app", "--host", "0.0.0.0", "--port", "8080"]
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 12
           readinessProbe:
             httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 3
+              path: /health
+              port: http
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 10
+              path: /health
+              port: http
             periodSeconds: 10
